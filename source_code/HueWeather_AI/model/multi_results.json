@@ -1,0 +1,146 @@
+{
+  "model_type": "CNN_1D_LSTM_21in_7out_v4",
+  "n_features": 21,
+  "n_targets": 7,
+  "feature_cols": [
+    "temperature",
+    "dewpoint_temperature",
+    "relative_humidity",
+    "wind_speed",
+    "wind_direction",
+    "precipitation",
+    "cloud_cover",
+    "pressure",
+    "wind_gust",
+    "uv_index",
+    "shortwave_radiation",
+    "direct_radiation",
+    "diffuse_radiation",
+    "cloudcover_low",
+    "cloudcover_mid",
+    "cloudcover_high",
+    "visibility",
+    "soil_temperature_0cm",
+    "soil_moisture_0_1cm",
+    "wind_u_component_10m",
+    "wind_v_component_10m"
+  ],
+  "target_cols": [
+    "temperature",
+    "precipitation",
+    "precipitation_probability",
+    "wind_speed",
+    "wind_direction",
+    "wind_gust",
+    "uv_index"
+  ],
+  "n_train_samples": 2527,
+  "n_val_samples": 518,
+  "n_test_samples": 519,
+  "train_ratio": 0.7,
+  "val_ratio": 0.15,
+  "test_ratio": 0.15,
+  "data_range": "2015-01-01 → 2025-01-01",
+  "epochs_trained": 54,
+  "final_train_loss": 0.0162668377161026,
+  "final_val_loss": 0.033112186938524246,
+  "best_val_loss": 0.03103465400636196,
+  "training_date": "2026-03-18 13:41:15",
+  "metrics_per_target": {
+    "temperature": {
+      "rmse": 1.3867873913606854,
+      "mae": 1.0984423160552979,
+      "mape": 4.169046401977539,
+      "r2": 0.8216353058815002
+    },
+    "precipitation": {
+      "rmse": 7.699349799509377,
+      "mae": 5.081906318664551,
+      "mape": 339.5543212890625,
+      "r2": 0.3330720067024231
+    },
+    "precipitation_probability": {
+      "rmse": 20.614600686761055,
+      "mae": 15.573983192443848,
+      "mape": 40.599945068359375,
+      "r2": 0.37419408559799194
+    },
+    "wind_speed": {
+      "rmse": 0.8181355609605574,
+      "mae": 0.592356264591217,
+      "mape": 25.258625030517578,
+      "r2": 0.3489909768104553
+    },
+    "wind_direction": {
+      "rmse": 66.13260899629056,
+      "mae": 50.261024475097656,
+      "mape": 46.338436126708984,
+      "r2": 0.17552322149276733
+    },
+    "wind_gust": {
+      "rmse": 6.169912291758148,
+      "mae": 4.741183757781982,
+      "mape": 15.350312232971191,
+      "r2": 0.22507953643798828
+    },
+    "uv_index": {
+      "rmse": 0.9484122975251609,
+      "mae": 0.768212616443634,
+      "mape": 28.31905174255371,
+      "r2": 0.6409269571304321
+    }
+  },
+  "metrics_ensemble": {
+    "temperature": {
+      "rmse": 1.3929573815994927,
+      "mae": 1.1091134548187256,
+      "mape": 4.210634708404541,
+      "r2": 0.8200446367263794
+    },
+    "precipitation": {
+      "rmse": 7.682602477602067,
+      "mae": 5.517663955688477,
+      "mape": 463.053466796875,
+      "r2": 0.3359702229499817
+    },
+    "precipitation_probability": {
+      "rmse": 20.853631875583297,
+      "mae": 16.691974639892578,
+      "mape": 48.02158737182617,
+      "r2": 0.35959720611572266
+    },
+    "wind_speed": {
+      "rmse": 0.8162643090201701,
+      "mae": 0.5954219102859497,
+      "mape": 26.977325439453125,
+      "r2": 0.35196560621261597
+    },
+    "wind_direction": {
+      "rmse": 66.6088123803356,
+      "mae": 50.42133331298828,
+      "mape": 45.986061096191406,
+      "r2": 0.16360676288604736
+    },
+    "wind_gust": {
+      "rmse": 6.146196705911218,
+      "mae": 4.736998081207275,
+      "mape": 15.558592796325684,
+      "r2": 0.23102527856826782
+    },
+    "uv_index": {
+      "rmse": 0.9868716111707817,
+      "mae": 0.836092472076416,
+      "mape": 31.58501625061035,
+      "r2": 0.6112147569656372
+    }
+  },
+  "ensemble_enabled": true,
+  "uncertainty_mc_samples": 30,
+  "horizons": [
+    1,
+    3,
+    7,
+    14,
+    30
+  ]
+}

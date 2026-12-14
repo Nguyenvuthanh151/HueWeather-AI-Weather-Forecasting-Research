@@ -1,0 +1,84 @@
+{
+  "model_type": "CNN_1D_LSTM_Live_21in_6out_v4",
+  "n_features": 21,
+  "n_targets": 6,
+  "feature_cols": [
+    "temperature",
+    "dewpoint_temperature",
+    "relative_humidity",
+    "wind_speed",
+    "wind_direction",
+    "precipitation",
+    "cloud_cover",
+    "pressure",
+    "wind_gust",
+    "uv_index",
+    "shortwave_radiation",
+    "direct_radiation",
+    "diffuse_radiation",
+    "cloudcover_low",
+    "cloudcover_mid",
+    "cloudcover_high",
+    "visibility",
+    "soil_temperature_0cm",
+    "soil_moisture_0_1cm",
+    "wind_u_component_10m",
+    "wind_v_component_10m"
+  ],
+  "target_cols": [
+    "temperature",
+    "precipitation",
+    "wind_speed",
+    "wind_direction",
+    "wind_gust",
+    "uv_index"
+  ],
+  "epochs_trained": 42,
+  "train_days": 2863,
+  "val_days": 613,
+  "test_days": 614,
+  "split": "70% train / 15% val / 15% test",
+  "training_date": "2026-03-18 14:31:46",
+  "data_range": "2015-01-01 → 2026-03-13",
+  "metrics": {
+    "temperature": {
+      "rmse": 2.9046862917728795,
+      "mae": 2.1794629096984863,
+      "mape": 8.331453323364258,
+      "r2": 0.2969851493835449
+    },
+    "precipitation": {
+      "rmse": 16.435746364096822,
+      "mae": 9.55582332611084,
+      "mape": 935.337158203125,
+      "r2": 0.026587188243865967
+    },
+    "wind_speed": {
+      "rmse": 3.0980456806161802,
+      "mae": 2.7625515460968018,
+      "mape": 47.767417907714844,
+      "r2": -1.8673479557037354
+    },
+    "wind_direction": {
+      "rmse": 67.38127217442359,
+      "mae": 55.237823486328125,
+      "mape": 48.219669342041016,
+      "r2": -0.05092775821685791
+    },
+    "wind_gust": {
+      "rmse": 8.162875119245813,
+      "mae": 6.118229866027832,
+      "mape": 17.486106872558594,
+      "r2": -0.02983999252319336
+    },
+    "uv_index": {
+      "rmse": 2.766354222254156,
+      "mae": 2.5255699157714844,
+      "mape": 35.684261322021484,
+      "r2": -1.2808213233947754
+    }
+  },
+  "ensemble": true,
+  "pipeline": "future_forecast",
+  "note": "Live model — CSV(2015-2025)+API → 21 biến input, 6 biến output"
+}

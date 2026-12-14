@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Logs & tạm
+*.log
+~$*
+
+# LaTeX build phụ (giữ file .tex/.pdf chính)
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz

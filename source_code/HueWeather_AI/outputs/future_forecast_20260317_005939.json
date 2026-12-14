@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-03-17 00:59:39",
+  "forecast_days": 30,
+  "start_date": "2026-03-18",
+  "end_date": "2026-04-16",
+  "model": "CNN_1D_LSTM_10in_6out",
+  "note": "Live forecast — khong co metric danh gia",
+  "statistics": {
+    "temperature": {
+      "mean": 23.98,
+      "min": 23.3,
+      "max": 24.25
+    },
+    "total_precipitation": 159.65
+  }
+}

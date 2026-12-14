@@ -1,0 +1,20 @@
+{
+  "model_type": "CNN_1D_LSTM",
+  "optimizer": "Adam",
+  "rmse": 0.8750427161496145,
+  "mae": 0.646147251251753,
+  "r2": 0.9331893124387411,
+  "n_train_samples": 3267,
+  "n_test_samples": 363,
+  "train_ratio": 0.9,
+  "test_ratio": 0.1,
+  "training_date": "2026-03-14 23:50:59",
+  "data_source": "CSV",
+  "data_range": "2015-01-01 to 2025-01-01",
+  "sequence_length": 24,
+  "validation_split": 0.15,
+  "epochs_trained": 71,
+  "final_train_loss": 0.003531805472448468,
+  "final_val_loss": 0.0026190343778580427,
+  "best_val_loss": 0.0025030027609318495
+}

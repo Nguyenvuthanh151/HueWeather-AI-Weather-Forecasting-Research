@@ -1,0 +1,13 @@
+{
+  "model_type": "CNN_1D_LSTM_Live",
+  "data_source": "Open-Meteo Archive API (thực tế — gần nhất)",
+  "data_start": "2024-09-12",
+  "data_end": "2026-03-01",
+  "total_days": 536,
+  "train_days": 428,
+  "test_days": 108,
+  "seq_len": 24,
+  "epochs_trained": 5,
+  "training_date": "2026-03-06 23:02:38",
+  "forecast_start": "2026-03-02"
+}
