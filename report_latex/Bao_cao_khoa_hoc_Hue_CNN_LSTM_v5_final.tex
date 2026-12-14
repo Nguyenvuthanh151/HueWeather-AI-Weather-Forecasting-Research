@@ -1,0 +1,522 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{tocloft}
+\usepackage{url}
+\usepackage{hanging}
+\usepackage{microtype}
+
+\geometry{top=1.9cm,bottom=1.9cm,left=2.45cm,right=1.95cm}
+\graphicspath{{images/}}
+\setstretch{1.055}
+\setlength{\parindent}{0.9cm}
+\setlength{\parskip}{0.06em}
+\renewcommand{\arraystretch}{1.09}
+\setlist[itemize]{leftmargin=1.1cm,itemsep=0.02em,topsep=0.06em}
+\setlist[enumerate]{leftmargin=1.1cm,itemsep=0.02em,topsep=0.06em}
+\sloppy
+
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+\captionsetup[figure]{font=small,labelfont=bf,labelsep=period,justification=centering}
+\captionsetup[table]{font=small,labelfont=bf,labelsep=period,justification=centering,position=top}
+
+\titleformat{\section}{\bfseries\Large}{\thesection.}{0.6em}{\MakeUppercase}
+\titleformat{\subsection}{\bfseries\large}{\thesubsection.}{0.6em}{}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\titlespacing*{\section}{0pt}{0.72em}{0.28em}
+\titlespacing*{\subsection}{0pt}{0.45em}{0.16em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{Báo cáo khoa học}
+\rhead{AI dự báo nhiệt độ Huế}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\headheight}{15pt}
+\emergencystretch=3em
+
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,breaklines=true,frame=single,showstringspaces=false,keywordstyle=\color{blue},commentstyle=\color{gray},stringstyle=\color{red}}
+
+\newcommand{\reporttitle}{Nghiên cứu và phát triển mô hình trí tuệ nhân tạo dự đoán nguy cơ lũ lụt trong tương lai dựa trên các yếu tố khí tượng -- thủy văn}
+\newcommand{\reportsubtitle}{Báo cáo khoa học tổng hợp: dữ liệu khí tượng theo giờ, mô hình CNN-LSTM và định hướng đánh giá nguy cơ lũ}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+\textbf{TRƯỜNG ĐẠI HỌC CÔNG NGHỆ TP. HỒ CHÍ MINH (HUTECH)}\\
+\textbf{VIỆN KỸ THUẬT}\\
+\textbf{BỘ MÔN: TRÍ TUỆ NHÂN TẠO VÀ KHOA HỌC DỮ LIỆU}\\[1.25cm]
+
+{\Large \textbf{BÁO CÁO KHOA HỌC}}\\[0.55cm]
+{\Large \textbf{\reporttitle}}\\[0.25cm]
+{\large \textit{\reportsubtitle}}\\[0.65cm]
+\textbf{Số thực nghiệm: 01}\\[1.15cm]
+
+\begin{tabular}{>{\bfseries}p{5.0cm}p{7.8cm}}
+Sinh viên thực hiện: & Hồ Ấn Triệu \\
+                    & Lại Đỗ Minh Quân \\
+                    & Nguyễn Vũ Thanh \\
+                    & Nguyễn Thị Thủy Tiên \\
+                    & Lê Bá Hoàng \\
+GVHD: & Phạm Quốc Phương \\
+Khóa học / lớp: & ............................................................ \\
+Ngày nộp báo cáo: & 12/05/2026 \\
+\end{tabular}
+
+\vfill
+\textbf{TP. Hồ Chí Minh, tháng 05 năm 2026}
+\end{center}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{1}
+\tableofcontents
+\clearpage
+\listoffigures
+\vspace{0.3cm}
+\listoftables
+\clearpage
+
+\section*{TÓM TẮT}
+\addcontentsline{toc}{section}{TÓM TẮT}
+Báo cáo trình bày hệ thống AI hỗ trợ dự báo nhiệt độ ngày cho thành phố Huế, xem đây là bước khởi đầu trước khi mở rộng sang các bài toán thời tiết cực đoan. Dữ liệu khí tượng gốc có tần suất theo giờ, gồm thời gian UTC, tọa độ, tên mô hình dữ liệu, cao độ bề mặt, múi giờ, nhiệt độ, điểm sương, độ ẩm tương đối, tốc độ gió và hướng gió. Trong thí nghiệm đã duyệt, nhóm tổng hợp dữ liệu về nhiệt độ trung bình ngày, xử lý giá trị thiếu, chuẩn hóa và tạo mẫu bằng cửa sổ trượt 24 ngày để dự báo ngày kế tiếp. Mô hình chính là CNN 1D kết hợp LSTM: CNN nhận diện dao động ngắn hạn, còn LSTM giữ thông tin theo chuỗi thời gian. Trên tập validation, mô hình đạt RMSE = 0.8870 $^{\circ}$C, MAE = 0.6697 $^{\circ}$C và $R^2 = 0.9270$. Ứng dụng Streamlit được xây dựng để minh họa quy trình chạy dự báo và hiển thị kết quả. Kết quả cho thấy pipeline dữ liệu--mô hình--ứng dụng hoạt động ổn định cho bài toán dự báo nhiệt độ. Tuy vậy, hệ thống hiện chưa dự báo lũ trực tiếp; muốn đánh giá nguy cơ lũ cần bổ sung lượng mưa, mực nước, lưu lượng, địa hình và nhãn sự kiện lũ.
+
+\textbf{Từ khóa:} dự báo nhiệt độ; CNN 1D; LSTM; chuỗi thời gian; Streamlit; dữ liệu khí tượng Huế.
+\clearpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section{GIỚI THIỆU}
+
+Huế thường chịu ảnh hưởng của mưa lớn, áp thấp nhiệt đới, bão và ngập lụt theo mùa. Vì vậy, một hệ thống theo dõi và dự báo các yếu tố khí tượng cục bộ có giá trị thực tế. Tuy nhiên, lũ là một bài toán rộng hơn dự báo thời tiết đơn biến. Nó không chỉ phụ thuộc vào trạng thái khí quyển, mà còn liên quan đến lượng mưa tích lũy, địa hình, lưu vực, mực nước sông, hồ chứa và khả năng thoát nước đô thị.
+
+Báo cáo được tổ chức theo cấu trúc đồng hồ cát. Phần đầu mở rộng từ bối cảnh thời tiết cực đoan và nguy cơ lũ ở Huế; phần giữa thu hẹp vào nội dung đã có dữ liệu, mã nguồn và kết quả được duyệt: dự báo nhiệt độ ngày bằng CNN 1D kết hợp LSTM; phần cuối mở lại sang hướng bổ sung dữ liệu để đánh giá nguy cơ lũ. Cách viết này giữ báo cáo nhất quán với bài báo đã duyệt: kết quả thực nghiệm chính là dự báo nhiệt độ, chưa phải dự báo lũ trực tiếp.
+
+Một điểm cần nêu rõ là bộ dữ liệu gốc không chỉ có nhiệt độ. Trước khi chuẩn hóa, dữ liệu được ghi theo giờ và có các trường mô tả thời gian, tọa độ, nguồn mô hình, cao độ bề mặt, múi giờ, nhiệt độ, điểm sương, độ ẩm tương đối, tốc độ gió và hướng gió. Trong thí nghiệm đã duyệt, nhóm chọn nhiệt độ làm biến đầu vào và biến mục tiêu chính để kiểm chứng pipeline. Các biến còn lại chưa được dùng trong kết quả chính, nhưng chúng liên quan chặt hơn đến điều kiện mưa lớn và là nền tảng cho hướng mở rộng sang bài toán lũ.
+
+Vì vậy, báo cáo không thay đổi bản chất của bài báo đã duyệt. Báo cáo chỉ bổ sung phần giải thích lựa chọn dữ liệu: vì sao nhiệt độ được chọn cho thí nghiệm hiện tại, vì sao độ ẩm--điểm sương--gió có ý nghĩa đối với mưa/lũ, và vì sao chưa thể kết luận về lũ khi chưa có lượng mưa, mực nước, lưu lượng và nhãn sự kiện.
+
+Trong phạm vi đồ án, nhóm chọn bài toán dự báo nhiệt độ theo ngày cho thành phố Huế để xây dựng một pipeline hoàn chỉnh từ dữ liệu, mô hình đến giao diện ứng dụng. Nhiệt độ có chuỗi dữ liệu liên tục, dễ tổ chức và có thể đánh giá sai số rõ ràng. Do đó, đây là biến phù hợp để kiểm tra năng lực xử lý chuỗi thời gian trước khi mở rộng sang các bài toán khó hơn như mưa lớn, bão hoặc lũ.
+
+Mô hình được chọn là CNN 1D kết hợp LSTM. CNN 1D giúp nhận ra các mẫu biến động ngắn trên chuỗi, còn LSTM hỗ trợ giữ thông tin theo thời gian dài hơn (Goodfellow et al., 2016; LeCun et al., 2015; Hochreiter \& Schmidhuber, 1997). Mục tiêu thực nghiệm là dự báo nhiệt độ ngày kế tiếp từ 24 ngày gần nhất và trình bày kết quả trong một ứng dụng Streamlit có thể dùng để minh họa.
+
+\section{MỤC TIÊU}
+
+Mục tiêu của báo cáo là mô tả và đánh giá hệ thống AI hỗ trợ dự báo nhiệt độ ngày cho thành phố Huế bằng CNN 1D kết hợp LSTM, đồng thời làm rõ vai trò của các trường khí tượng gốc khi mở rộng sang hướng đánh giá nguy cơ lũ.
+
+Các nhiệm vụ cụ thể gồm: mô tả dữ liệu khí tượng theo giờ trước chuẩn hóa; trình bày cách chọn biến cho thí nghiệm nhiệt độ; tạo dữ liệu ngày và cửa sổ trượt 24 ngày; huấn luyện mô hình CNN-LSTM; đánh giá bằng RMSE, MAE và $R^2$; xây dựng giao diện Streamlit; và chỉ ra dữ liệu còn thiếu nếu chuyển sang bài toán lũ.
+
+\section{THIẾT BỊ VÀ MÔI TRƯỜNG THỰC NGHIỆM}
+
+Vì đây là thí nghiệm học máy, phần ``thiết bị'' được hiểu là môi trường tính toán, thư viện phần mềm và nguồn dữ liệu. Nhóm không trực tiếp vận hành trạm đo khí tượng; dữ liệu sử dụng là dữ liệu lịch sử đã trích xuất, kết hợp với mã nguồn xử lý và mô hình trong dự án.
+
+\begin{table}[H]
+\centering
+\caption{Môi trường và công cụ sử dụng}
+\begin{tabularx}{\textwidth}{p{3.1cm}X}
+\toprule
+\textbf{Thành phần} & \textbf{Vai trò} \\
+\midrule
+Python & Đọc dữ liệu, tiền xử lý, huấn luyện, đánh giá và chạy ứng dụng. \\
+TensorFlow/Keras & Xây dựng các lớp Conv1D, LSTM, Dense, Dropout và huấn luyện mô hình. \\
+pandas, NumPy & Xử lý thời gian, resample dữ liệu theo ngày và tạo chuỗi đầu vào. \\
+scikit-learn & Chuẩn hóa dữ liệu và tính các chỉ số RMSE, MAE, $R^2$. \\
+Matplotlib/Plotly & Vẽ chuỗi thời gian, loss, residual và biểu đồ so sánh. \\
+Streamlit & Xây dựng giao diện minh họa dự báo và đánh giá. \\
+Nguồn dữ liệu & CSV khí tượng Huế giai đoạn 2015--2025, tham khảo từ Oikolab. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Dự án được chia thành các nhóm file chính: làm sạch dữ liệu, tạo đặc trưng, huấn luyện, đánh giá, dự báo tương lai và giao diện. Bảng~\ref{tab:source} tóm tắt các thành phần được dùng trong báo cáo.
+
+\begin{table}[H]
+\centering
+\caption{Một số thành phần chính trong mã nguồn}
+\label{tab:source}
+\small
+\begin{tabularx}{\textwidth}{p{4.6cm}X}
+\toprule
+\textbf{Thành phần} & \textbf{Vai trò} \\
+\midrule
+\texttt{Data\_cleaner.py} & Làm sạch dữ liệu, chuẩn hóa thời gian và xử lý thiếu dữ liệu. \\
+\texttt{feature\_pipeline.py} & Tổ chức đặc trưng đầu vào cho train và suy luận. \\
+\texttt{train\_monthly.py} & Huấn luyện mô hình CNN-LSTM từ dữ liệu CSV. \\
+\texttt{evaluate\_with\_baselines.py} & Chuẩn bị đánh giá và so sánh kết quả. \\
+\texttt{predict\_future\_today.py} & Chạy dự báo từ dữ liệu gần nhất. \\
+\texttt{forecast\_next\_month.py} & Sinh dự báo nhiều ngày/tháng. \\
+\texttt{weather\_api.py} & Lấy dữ liệu thời tiết từ API cho chế độ tham chiếu hoặc live. \\
+\texttt{app.py} & Giao diện Streamlit hiển thị dữ liệu, chỉ số và biểu đồ. \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{table}
+
+\section{QUY TRÌNH THỰC HIỆN}
+
+
+\subsection{Dữ liệu thô, lựa chọn biến và liên hệ với nguy cơ lũ}
+
+Nguồn dữ liệu chính là tập CSV khí tượng Huế giai đoạn 2015--2025, được tham khảo và trích xuất từ Oikolab (Oikolab Limited, n.d.). Dữ liệu gốc có tần suất theo giờ. Mỗi bản ghi mô tả trạng thái khí tượng tại một thời điểm UTC và tại tọa độ nghiên cứu. Sau đó, dữ liệu được tổng hợp về mức ngày để phù hợp với mô hình trong bài báo đã duyệt.
+
+\begin{table}[H]
+\centering
+\caption{Các trường dữ liệu theo giờ trước chuẩn hóa}
+\label{tab:raw_fields}
+\small
+\begin{tabularx}{\textwidth}{p{4.1cm}p{2.7cm}X}
+\toprule
+\textbf{Trường dữ liệu} & \textbf{Nhóm} & \textbf{Vai trò trong pipeline} \\
+\midrule
+\texttt{datetime (UTC)} & Thời gian & Sắp xếp chuỗi giờ, chuyển múi giờ và tổng hợp theo ngày. \\
+\texttt{coordinates (lat, lon)} & Không gian & Xác định điểm nghiên cứu tại Huế và tránh trộn sai vị trí. \\
+\texttt{model (name)} & Metadata & Ghi nhận nguồn/mô hình sinh dữ liệu để truy vết. \\
+\texttt{model elevation (surface)} & Metadata & Mô tả cao độ bề mặt của nguồn dữ liệu. \\
+\texttt{utc\_offset (hrs)} & Thời gian & Hỗ trợ chuyển UTC sang giờ địa phương khi cần. \\
+\texttt{temperature (degC)} & Khí tượng & Biến mục tiêu chính sau khi resample thành nhiệt độ trung bình ngày. \\
+\texttt{dewpoint\_temperature (degC)} & Khí tượng ẩm & Phản ánh lượng hơi nước thực tế trong không khí. \\
+\texttt{relative\_humidity (0-1)} & Khí tượng ẩm & Cho biết mức độ gần bão hòa của không khí. \\
+\texttt{wind\_speed (m/s)} & Gió & Mô tả cường độ vận chuyển không khí và hơi ẩm. \\
+\texttt{wind\_direction (deg)} & Gió & Cho biết hướng vận chuyển khối khí. \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{table}
+
+Bài báo đã duyệt tập trung vào biến \texttt{temperature (degC)}. Dữ liệu nhiệt độ theo giờ được resample về nhiệt độ trung bình ngày, sau đó xử lý thiếu, chuẩn hóa và chuyển thành các mẫu học bằng cửa sổ trượt. Việc lựa chọn biến nhiệt độ có ba lý do. Thứ nhất, nhiệt độ có tính liên tục cao và ít bị gián đoạn hơn nhiều biến cực đoan. Thứ hai, đây là biến dễ đánh giá bằng RMSE, MAE và $R^2$. Thứ ba, nhiệt độ có mùa vụ rõ tại Huế, phù hợp để kiểm tra năng lực học chuỗi thời gian của CNN-LSTM.
+
+Tuy nhiên, nhiệt độ không phải là biến gây lũ trực tiếp. Lũ thường hình thành qua một chuỗi điều kiện: không khí đủ ẩm, có cơ chế nâng tạo mưa, mưa tích lũy trên lưu vực, dòng chảy tập trung về sông, và hệ thống thoát nước hoặc điều tiết không đáp ứng kịp. Trong chuỗi đó, nhiệt độ chủ yếu phản ánh nền khí hậu và mùa vụ; điểm sương, độ ẩm và gió gần hơn với điều kiện tạo mưa; còn lượng mưa, mực nước, lưu lượng và địa hình mới là nhóm biến trực tiếp để mô hình hóa lũ.
+
+\begin{table}[H]
+\centering
+\caption{Tiêu chí lựa chọn biến cho thí nghiệm đã duyệt và hướng mở rộng}
+\label{tab:var_selection}
+\small
+\begin{tabularx}{\textwidth}{p{3.2cm}X X}
+\toprule
+\textbf{Nhóm biến} & \textbf{Lý do sử dụng hiện tại} & \textbf{Vai trò khi mở rộng} \\
+\midrule
+Thời gian & Cần để sắp xếp chuỗi, resample và tạo cửa sổ 24 ngày. & Có thể mã hóa mùa, tháng, ngày trong năm, chu kỳ mưa. \\
+Tọa độ, cao độ & Đảm bảo dữ liệu đúng vị trí Huế. & Có thể mở rộng thành dữ liệu nhiều điểm/lưới quanh lưu vực. \\
+Nhiệt độ & Biến chính đã được đánh giá trong bài báo duyệt. & Là biến nền giúp nhận diện mùa và trạng thái thời tiết. \\
+Điểm sương, độ ẩm & Chưa đưa vào mô hình kết quả chính để giữ thí nghiệm gọn. & Quan trọng để nhận diện điều kiện ẩm, tiền đề của mưa lớn. \\
+Tốc độ/hướng gió & Chưa dùng trong mô hình đơn biến hiện tại. & Hữu ích để mô tả vận chuyển ẩm từ biển hoặc hoàn lưu bão. \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{table}
+
+\subsection{Cơ sở khí tượng liên quan đến mưa lớn và lũ}
+
+Mối quan hệ giữa các trường khí tượng và lũ không nên hiểu theo hướng một biến đơn lẻ tạo ra lũ. Lũ là kết quả của tương tác khí tượng--thủy văn. Các biến khí tượng hiện có giúp nhận diện điều kiện thuận lợi cho mưa, còn các biến thủy văn quyết định lượng nước đó chuyển thành dòng chảy và ngập như thế nào.
+
+Nhiệt độ ảnh hưởng đến khả năng giữ hơi nước của không khí và thể hiện rõ tính mùa vụ. Khi nền nhiệt phù hợp và không khí chứa nhiều hơi nước, mây đối lưu hoặc mưa kéo dài có thể hình thành nếu có cơ chế nâng như địa hình, hội tụ gió hoặc hoàn lưu bão. Vì vậy, nhiệt độ có ý nghĩa bối cảnh, nhưng không đủ để suy ra lũ.
+
+Điểm sương là biến quan trọng hơn khi xét đến hơi ẩm. Điểm sương càng cao, không khí càng chứa nhiều hơi nước. Nếu khối khí ẩm bị nâng lên, hơi nước có thể ngưng kết, tạo mây và mưa. Độ ẩm tương đối cho biết không khí gần trạng thái bão hòa đến mức nào. Khi độ ẩm cao kéo dài, hệ thống có khả năng duy trì mưa lâu hơn, đặc biệt trong các đợt gió mùa, áp thấp hoặc bão.
+
+Tốc độ gió và hướng gió mô tả quá trình vận chuyển khối khí. Với khu vực miền Trung, hướng gió từ biển vào đất liền có thể đưa hơi ẩm vào khu vực. Khi khối khí ẩm gặp địa hình chắn gió, mưa có thể tăng cường. Trong các tình huống bão hoặc áp thấp nhiệt đới, gió cũng phản ánh một phần cường độ hoàn lưu. Vì vậy, hai biến gió có vai trò tốt hơn nhiệt độ khi mở rộng sang bài toán mưa lớn.
+
+\begin{table}[H]
+\centering
+\caption{Liên hệ giữa các biến khí tượng và cơ chế mưa lớn/lũ}
+\label{tab:flood_relation}
+\small
+\begin{tabularx}{\textwidth}{p{3.0cm}X X}
+\toprule
+\textbf{Biến} & \textbf{Ý nghĩa khí tượng} & \textbf{Liên hệ với mưa/lũ} \\
+\midrule
+Nhiệt độ & Mô tả nền nhiệt, mùa và dao động ngày--đêm. & Không gây lũ trực tiếp, nhưng giúp nhận diện mùa và bối cảnh thời tiết. \\
+Điểm sương & Đại diện cho lượng hơi nước thực tế trong không khí. & Điểm sương cao là điều kiện thuận lợi cho mưa khi có cơ chế nâng. \\
+Độ ẩm tương đối & Cho biết không khí gần bão hòa đến mức nào. & Độ ẩm cao kéo dài thường đi cùng mây, mưa và giảm bốc hơi. \\
+Tốc độ gió & Thể hiện cường độ vận chuyển khối khí. & Gió mạnh có thể đưa ẩm vào khu vực nhanh hơn; trong bão còn phản ánh cường độ hoàn lưu. \\
+Hướng gió & Cho biết nguồn gốc khối khí. & Gió từ biển vào đất liền có thể tăng ẩm và mưa, nhất là khi gặp địa hình chắn gió. \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{table}
+
+Từ góc nhìn mô hình hóa, thí nghiệm hiện tại nên được xem là bước kiểm chứng pipeline cho chuỗi thời gian khí tượng. Nếu chuyển sang cảnh báo lũ, biến mục tiêu phải được định nghĩa lại. Ví dụ: dự báo lượng mưa ngày kế tiếp, phân loại ngày có mưa lớn, dự báo mực nước vượt ngưỡng, hoặc phân loại nguy cơ lũ theo cấp. Khi đó, các biến khí tượng hiện có chỉ là một phần đầu vào, không phải toàn bộ hệ thống dữ liệu.
+
+\subsection{Tiền xử lý và tạo cửa sổ trượt}
+
+Quy trình tiền xử lý gồm: đọc CSV, chuẩn hóa cột thời gian, sắp xếp theo thời gian, xử lý giá trị thiếu, resample từ giờ sang ngày, chuẩn hóa dữ liệu và tạo cửa sổ trượt. Với cách tổ chức này, 24 ngày liên tiếp được dùng làm đầu vào và ngày thứ 25 là đầu ra. Sau đó, cửa sổ dịch sang phải một ngày để tạo mẫu mới.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.84\textwidth]{preprocessing_pipeline.png}
+\caption{Quy trình tiền xử lý dữ liệu từ CSV khí tượng đến chuỗi đầu vào.}
+\label{fig:preprocessing}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.76\textwidth]{sliding_window_compact_fixed.png}
+\caption{Cơ chế cửa sổ trượt 24 ngày để dự báo ngày kế tiếp.}
+\label{fig:sliding}
+\end{figure}
+
+Bộ dữ liệu sau khi đưa về mức ngày cho thấy nhiệt độ ở Huế có tính mùa vụ rõ. Giá trị dao động theo mùa và vẫn có các đoạn biến thiên ngắn hạn trong từng tháng. Đặc điểm này phù hợp với cách kết hợp CNN 1D và LSTM: CNN học mẫu cục bộ, LSTM học phụ thuộc thời gian dài hơn.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{temperature_timeseries_daily.png}
+\caption{Chuỗi nhiệt độ trung bình ngày giai đoạn 2015--2025 sau tiền xử lý.}
+\label{fig:timeseries}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{temperature_histogram.png}
+\caption{Phân bố nhiệt độ trung bình ngày sau khi tổng hợp từ dữ liệu theo giờ.}
+\label{fig:temp_hist}
+\end{figure}
+
+Hình~\ref{fig:timeseries} cho thấy chuỗi có quy luật mùa vụ rõ; Hình~\ref{fig:temp_hist} cho thấy phần lớn giá trị tập trung quanh khoảng nhiệt độ thường gặp của Huế. Hai quan sát này giải thích vì sao mô hình có thể đạt sai số thấp trên validation: chuỗi nhiệt độ có cấu trúc theo mùa tương đối ổn định. Ngược lại, nếu dự báo lũ, phân bố dữ liệu thường lệch mạnh do các sự kiện lớn xuất hiện ít hơn nhiều so với ngày bình thường.
+
+\subsection{Mô hình đề xuất}
+
+Kiến trúc được sử dụng là CNN 1D kết hợp LSTM. Các lớp tích chập trích xuất đặc trưng cục bộ trên chuỗi nhiệt độ; LSTM học mối liên hệ theo thời gian; các lớp Dense đưa ra nhiệt độ dự báo cho ngày kế tiếp.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.79\textwidth]{model_architecture_compact_fixed.png}
+\caption{Kiến trúc mô hình CNN 1D + LSTM dùng trong đề tài.}
+\label{fig:model_arch}
+\end{figure}
+
+Trong chế độ huấn luyện từ CSV, mô hình được train trên toàn bộ dữ liệu sequence và theo dõi bằng \texttt{validation\_split = 15\%}. Optimizer là Adam, hàm mất mát là MSE, batch size là 16 và số epoch tối đa là 200. Hệ thống có thêm EarlyStopping và ReduceLROnPlateau để quá trình học ổn định hơn.
+
+\begin{table}[H]
+\centering
+\caption{Cấu hình huấn luyện mô hình chính}
+\begin{tabular}{ll}
+\toprule
+\textbf{Tham số} & \textbf{Giá trị} \\
+\midrule
+Độ dài cửa sổ đầu vào & 24 ngày \\
+Biến đầu vào chính & Nhiệt độ trung bình ngày \\
+Optimizer & Adam \\
+Loss function & Mean Squared Error \\
+Batch size & 16 \\
+Số epoch tối đa & 200 \\
+Validation split & 15\% \\
+Cơ chế ổn định & EarlyStopping, ReduceLROnPlateau \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{KẾT QUẢ VÀ THẢO LUẬN}
+
+\subsection{Kết quả validation}
+
+Loss của tập train và validation cùng giảm khá đều, không cho thấy hiện tượng lệch lớn. Điều này cho thấy mô hình học được quy luật chung từ chuỗi nhiệt độ lịch sử. Quá trình huấn luyện dừng ở epoch 33 nhờ cơ chế dừng sớm.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\textwidth]{training_validation_loss.png}
+\caption{Loss theo epoch trong quá trình huấn luyện CNN-LSTM.}
+\label{fig:loss}
+\end{figure}
+
+Trên tập validation, mô hình đạt RMSE = 0.8870 $^{\circ}$C, MAE = 0.6697 $^{\circ}$C và $R^2 = 0.9270$. Với bài toán dự báo nhiệt độ ngày và chỉ dùng một biến đầu vào, đây là kết quả tích cực. Đường dự báo bám khá sát đường thực tế trong phần lớn khoảng thời gian đánh giá.
+
+\begin{table}[H]
+\centering
+\caption{Kết quả đánh giá mô hình CNN-LSTM trên validation}
+\begin{tabular}{lc}
+\toprule
+\textbf{Chỉ số} & \textbf{Giá trị} \\
+\midrule
+RMSE & 0.8870 $^{\circ}$C \\
+MAE & 0.6697 $^{\circ}$C \\
+$R^2$ & 0.9270 \\
+Số epoch huấn luyện thực tế & 33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Dự báo tháng 01/2025 và sai số}
+
+Một kiểm tra trực quan là dùng dữ liệu đến đầu năm 2025 để dự báo các ngày tiếp theo, sau đó so sánh với dữ liệu thực tế tham chiếu. Đường dự báo giữ được xu hướng chung nhưng vẫn lệch ở một số thời điểm. Đây là hiện tượng thường gặp trong dự báo nhiều bước: sai số của ngày trước có thể đi vào đầu vào của ngày sau.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.76\textwidth]{actual_vs_predicted_jan2025.png}
+\caption{So sánh nhiệt độ dự báo và nhiệt độ thực tế tháng 01/2025.}
+\label{fig:jan_compare}
+\end{figure}
+
+Phân tích residual cho thấy sai số tập trung quanh 0, nhưng vẫn có một số điểm lệch ở các giai đoạn biến động mạnh. Điều này cho thấy mô hình ổn định ở phần lớn thời gian, nhưng còn khó khăn khi nhiệt độ thay đổi nhanh hoặc khi mẫu thời tiết khác với giai đoạn huấn luyện.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{residual_histogram.png}
+\caption{Phân bố residual của mô hình.}
+\label{fig:res_hist}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\textwidth]{residual_scatter.png}
+\caption{Residual theo giá trị dự báo của mô hình.}
+\label{fig:res_scatter}
+\end{figure}
+
+Residual không tạo thành một đường xu hướng rõ rệt theo giá trị dự báo, cho thấy mô hình không bị lệch tuyến tính nghiêm trọng trong vùng nhiệt độ phổ biến. Tuy vậy, các điểm sai số lớn vẫn xuất hiện ở một số giai đoạn. Với ứng dụng thực tế, đây là phần cần kiểm soát bằng test set độc lập theo thời gian và bằng so sánh với baseline đơn giản.
+
+\subsection{Ứng dụng Streamlit}
+
+Bên cạnh phần mô hình, nhóm xây dựng giao diện Streamlit để minh họa cách hệ thống vận hành. Người dùng có thể xem thông tin mô hình, chỉ số đánh giá và kết quả dự báo. Phần này giúp đồ án có tính ứng dụng rõ hơn, không chỉ dừng ở bước huấn luyện.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{Streamlit-home.png}
+\caption{Giao diện trang chủ của ứng dụng Streamlit.}
+\label{fig:app_home}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{Streamlit-danh-gia.png}
+\caption{Giao diện trang đánh giá mô hình trên ứng dụng Streamlit.}
+\label{fig:app_eval}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.80\textwidth]{Streamlit-du-bao-tuong-lai.png}
+\caption{Giao diện dự báo tương lai trong ứng dụng.}
+\label{fig:app_forecast}
+\end{figure}
+
+Ở tầng suy luận, hệ thống có thêm bước Historical Pattern Blending để làm mềm kết quả dự báo nhiều ngày. Bước này không thay đổi kiến trúc mạng, nhưng giúp chuỗi dự báo ổn định hơn khi sai số bắt đầu tích lũy qua từng ngày.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.70\textwidth]{historical_pattern_blending_chart_v2.png}
+\caption{Minh họa cơ chế làm mềm dự báo bằng mẫu lịch sử.}
+\label{fig:blending}
+\end{figure}
+
+Cần phân biệt rõ dự báo thô của CNN-LSTM và kết quả sau khi làm mềm. Nếu báo cáo đánh giá năng lực mô hình học sâu, nên ưu tiên chỉ số của dự báo thô. Nếu báo cáo đánh giá hệ thống ứng dụng, có thể trình bày thêm kết quả sau blending, nhưng phải ghi rõ đây là bước hậu xử lý.
+
+\subsection{Thảo luận và giới hạn}
+
+Nội dung báo cáo đã được chỉnh để khớp với bài báo đã duyệt: kết quả chính là dự báo nhiệt độ ngày tại Huế, sử dụng dữ liệu CSV khí tượng, cửa sổ trượt 24 ngày và mô hình CNN 1D + LSTM. Các đoạn nói về lũ được đặt đúng vai trò là bối cảnh và hướng mở rộng, không phải kết luận thực nghiệm.
+
+Về mặt khoa học, cần phân biệt ba mức bài toán. Mức hiện tại là dự báo nhiệt độ. Mức mở rộng gần là dự báo thời tiết cục bộ đa biến, có thêm độ ẩm, điểm sương, gió và áp suất. Mức khó hơn là đánh giá nguy cơ lũ, khi đó phải có lượng mưa, mực nước, lưu lượng, đặc trưng lưu vực và nhãn lũ. Nếu thiếu các dữ liệu này, mô hình không nên được gọi là mô hình dự báo lũ trực tiếp.
+
+Bảng~\ref{tab:missing_flood_data} tóm tắt phần dữ liệu còn thiếu nếu mục tiêu được mở rộng từ dự báo nhiệt độ sang đánh giá nguy cơ lũ. Bảng này cũng làm rõ logic của báo cáo: nhóm vẫn giữ hướng lũ, nhưng đặt đúng điều kiện dữ liệu cần có trước khi đưa ra kết luận về lũ.
+
+\begin{table}[H]
+\centering
+\caption{Dữ liệu cần bổ sung nếu chuyển sang bài toán nguy cơ lũ}
+\label{tab:missing_flood_data}
+\small
+\begin{tabularx}{\textwidth}{p{3.2cm}X X}
+\toprule
+\textbf{Nhóm dữ liệu} & \textbf{Ví dụ biến cần có} & \textbf{Lý do cần thiết} \\
+\midrule
+Mưa & Lượng mưa giờ/ngày, mưa tích lũy 3--24 giờ. & Là tác nhân trực tiếp tạo dòng chảy mặt và làm tăng mực nước. \\
+Thủy văn & Mực nước sông, lưu lượng, vận hành hồ chứa. & Quyết định trạng thái nước trên sông và khả năng vượt ngưỡng lũ. \\
+Địa hình/lưu vực & Cao độ, độ dốc, mạng sông, lớp phủ bề mặt. & Ảnh hưởng đến tốc độ tập trung dòng chảy và vùng dễ ngập. \\
+Nhãn lũ & Ngày lũ, cấp báo động, vùng ngập, thiệt hại. & Là biến mục tiêu để huấn luyện/đánh giá mô hình nguy cơ. \\
+Dự báo khí tượng & Dự báo mưa, gió, áp suất từ mô hình số trị. & Hỗ trợ dự báo trước thay vì chỉ phân tích hậu nghiệm. \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{table}
+
+Một giới hạn khác là cách chia validation. Bài báo đã duyệt dùng \texttt{validation\_split = 15\%} trên dữ liệu sequence. Với chuỗi thời gian, cách chặt chẽ hơn là chia theo trục thời gian: train ở giai đoạn sớm, validation ở giai đoạn sau và test độc lập ở giai đoạn mới nhất. Ngoài ra, scaler nên được fit trên tập train rồi mới transform validation/test để tránh rò rỉ thông tin.
+
+Báo cáo cũng giữ nguyên nhận định hạn chế trong bài báo: hệ thống đã hoàn chỉnh ở mức đồ án, có dữ liệu, mô hình, đánh giá và ứng dụng minh họa; tuy vậy, hệ thống hiện mới tập trung vào nhiệt độ, chưa có benchmark độc lập mạnh cho chế độ dự báo tương lai, và hướng mở rộng sang bão/lũ vẫn là công việc tiếp theo.
+
+\begin{table}[H]
+\centering
+\caption{Lộ trình mở rộng hợp lý từ báo cáo hiện tại}
+\label{tab:roadmap}
+\small
+\begin{tabularx}{\textwidth}{p{2.8cm}X X}
+\toprule
+\textbf{Giai đoạn} & \textbf{Nội dung} & \textbf{Kết quả mong đợi} \\
+\midrule
+Giai đoạn 1 & Hoàn thiện dự báo nhiệt độ, thêm baseline persistence, moving average và seasonal average. & Chứng minh CNN-LSTM có giá trị so với mô hình đơn giản. \\
+Giai đoạn 2 & Chuyển sang mô hình đa biến với độ ẩm, điểm sương, gió, áp suất và lượng mưa nếu có. & Dự báo thời tiết cục bộ đầy đủ hơn. \\
+Giai đoạn 3 & Bổ sung mực nước, lưu lượng, địa hình và nhãn lũ. & Xây dựng mô hình cảnh báo nguy cơ lũ có cơ sở thủy văn. \\
+\bottomrule
+\end{tabularx}
+\normalsize
+\end{table}
+
+\section{KẾT LUẬN VÀ ĐỀ XUẤT}
+
+Báo cáo đã trình bày quá trình xây dựng hệ thống AI hỗ trợ dự báo nhiệt độ cho thành phố Huế bằng mô hình CNN 1D kết hợp LSTM. Kết quả validation cho thấy mô hình học tốt quy luật từ dữ liệu lịch sử, với RMSE = 0.8870 $^{\circ}$C, MAE = 0.6697 $^{\circ}$C và $R^2 = 0.9270$. Bên cạnh đó, giao diện Streamlit giúp hệ thống trực quan và dễ trình bày hơn trong bối cảnh đồ án.
+
+Nội dung báo cáo được giữ thống nhất với bài báo đã duyệt: tiêu đề đặt trong bối cảnh nguy cơ lũ, nhưng kết quả thực nghiệm hiện tại là dự báo nhiệt độ ngày. Các biến độ ẩm, điểm sương, tốc độ gió và hướng gió được giải thích như nhóm biến liên quan đến điều kiện mưa lớn, không phải bằng chứng đủ để kết luận lũ.
+
+Trong thời gian tới, nhóm nên bổ sung thêm các biến khí tượng như độ ẩm, gió, điểm sương và áp suất; đồng thời từng bước khai thác ERA5 và IBTrACS để tiến gần hơn đến bài toán dự báo thời tiết cục bộ và dự báo bão. Nếu mục tiêu là lũ, cần ưu tiên bổ sung lượng mưa, mực nước sông, lưu lượng, địa hình/lưu vực và nhãn sự kiện lũ. Ngoài ra, cần tách test set độc lập theo thời gian và bổ sung baseline như persistence, moving average hoặc seasonal average để chứng minh đóng góp của CNN-LSTM rõ hơn.
+
+\section{TÀI LIỆU THAM KHẢO}
+
+\begin{hangparas}{0.5in}{1}
+Goodfellow, I., Bengio, Y., \& Courville, A. (2016). \textit{Deep learning}. MIT Press. https://www.deeplearningbook.org/
+
+Hochreiter, S., \& Schmidhuber, J. (1997). Long short-term memory. \textit{Neural Computation, 9}(8), 1735--1780. https://doi.org/10.1162/neco.1997.9.8.1735
+
+LeCun, Y., Bengio, Y., \& Hinton, G. (2015). Deep learning. \textit{Nature, 521}, 436--444. https://doi.org/10.1038/nature14539
+
+Oikolab Limited. (n.d.). \textit{Weather and climate data API for analysts}. Retrieved April 28, 2026, from https://oikolab.com/
+\end{hangparas}
+
+\clearpage
+\appendix
+\section{PHỤ LỤC A: CẤU TRÚC DỰ ÁN MÃ NGUỒN}
+
+\scriptsize
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.55cm}>{\raggedright\arraybackslash}p{8.1cm}}
+\caption{Cấu trúc tổng quát của dự án}\\
+\toprule
+\textbf{Đường dẫn / nhóm file} & \textbf{Nội dung chính} \\
+\midrule
+\endfirsthead
+\caption[]{Cấu trúc tổng quát của dự án (tiếp theo)}\\
+\toprule
+\textbf{Đường dẫn / nhóm file} & \textbf{Nội dung chính} \\
+\midrule
+\endhead
+\texttt{data/} & Dữ liệu lịch sử Huế và dữ liệu phục vụ chế độ live. \\
+\texttt{model/} & Mô hình \texttt{.keras}, scaler \texttt{.pkl}, metadata và kết quả đánh giá. \\
+\texttt{outputs/} & File CSV/JSON kết quả dự báo, metrics và biểu đồ. \\
+\texttt{app.py} & Giao diện Streamlit. \\
+\texttt{train\_monthly.py} & Huấn luyện mô hình chính. \\
+\texttt{predict\_future\_today.py} & Dự báo tương lai bằng dữ liệu gần hiện tại. \\
+\texttt{forecast\_next\_month.py} & Sinh dự báo nhiều ngày/tháng. \\
+\texttt{evaluate\_with\_baselines.py} & Đánh giá và so sánh mô hình. \\
+\texttt{weather\_api.py} & Lấy dữ liệu thời tiết từ API. \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\end{document}
